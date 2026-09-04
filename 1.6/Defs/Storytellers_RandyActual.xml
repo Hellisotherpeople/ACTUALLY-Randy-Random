@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- Inherits BaseStoryteller from Core for the required adaptation/population curves
+       and the endgame quest comps. Every scaling-related field is then overridden flat. -->
+  <StorytellerDef ParentName="BaseStoryteller">
+    <defName>RandyActual</defName>
+    <label>ACTUALLY Randy Random</label>
+    <description>Randy Random makes threats larger when your colony gets more wealth. The game uses a wealth curve to do this. The fixed wealth difficulty option does not remove this behavior. That option replaces your wealth with a value that comes from the day count.
+
+ACTUALLY Randy Random does not read your wealth. It does not read the day count. It does not read your colonist count.
+
+For each event, this storyteller selects a threat size at random. The range is 35 to 10000 points. These are the smallest and largest values that the game permits. Each order of magnitude has the same probability.
+
+A colony that is 2 days old can get a 9000 point raid. A large late colony can get one boomrat. The storyteller does not look at your colony, so both results are correct.
+
+Difficulty settings that control threat size have no effect. All other difficulty settings keep their normal effect. Read the mod description for the full list.</description>
+    <portraitLarge>UI/HeroArt/Storytellers/RandyActual</portraitLarge>
+    <portraitTiny>UI/HeroArt/Storytellers/RandyActualTiny</portraitTiny>
+    <listOrder>41</listOrder>
+    <disableAdaptiveTraining>true</disableAdaptiveTraining>
+
+    <!-- Flat. The C# patch ignores this anyway, but a flat curve means that if the
+         patch is ever disabled the def still does not scale on elapsed time. -->
+    <pointsFactorFromDaysPassed>
+      <points>
+        <li>(0, 1.0)</li>
+        <li>(100000, 1.0)</li>
+      </points>
+    </pointsFactorFromDaysPassed>
+
+    <!-- Adaptation neutralised at the def level as well as in the patch. -->
+    <pointsFactorFromAdaptDays>
+      <points>
+        <li>(-100000, 1.0)</li>
+        <li>(100000, 1.0)</li>
+      </points>
+    </pointsFactorFromAdaptDays>
+
+    <comps>
+      <!-- Home all -->
+      <li Class="StorytellerCompProperties_RandomMain">
+        <allowedTargetTags>
+          <li>Map_PlayerHome</li>
+        </allowedTargetTags>
+        <minDaysPassed>0</minDaysPassed>
+        <spaceMtbDayFactor>2</spaceMtbDayFactor>
+        <spaceMinSpacingDays>2</spaceMinSpacingDays>
+        <mtbDays>1.35</mtbDays>
+        <maxThreatBigIntervalDays>13</maxThreatBigIntervalDays>
+        <minIncChancePopulationIntentFactor>1.0</minIncChancePopulationIntentFactor>
+        <!-- No secondary point multiplier; the patch owns the distribution outright. -->
+        <randomPointsFactorRange>1~1</randomPointsFactorRange>
+        <skipThreatBigIfRaidBeacon>false</skipThreatBigIfRaidBeacon>
+        <!-- Flat category weights: every category equally likely. -->
+        <categoryWeights>
+          <Misc>1</Misc>
+          <ThreatBig>1</ThreatBig>
+          <OrbitalVisitor>1</OrbitalVisitor>
+          <FactionArrival>1</FactionArrival>
+          <ThreatSmall>1</ThreatSmall>
+          <ShipChunkDrop>1</ShipChunkDrop>
+        </categoryWeights>
+      </li>
+      <li Class="StorytellerCompProperties_Disease">
+        <category>DiseaseHuman</category>
+        <minDaysPassed>0</minDaysPassed>
+      </li>
+      <li Class="StorytellerCompProperties_Disease">
+        <category>DiseaseAnimal</category>
+        <minDaysPassed>0</minDaysPassed>
+      </li>
+      <!-- Home special threats -->
+      <li Class="StorytellerCompProperties_ThreatsGenerator">
+        <allowedTargetTags>
+          <li>Map_RaidBeacon</li>
+        </allowedTargetTags>
+        <parms>
+          <allowedThreats>Raids</allowedThreats>
+          <onDays>1.0</onDays>
+          <offDays>0.5</offDays>
+          <minSpacingDays>0.04</minSpacingDays>
+          <numIncidentsRange>1~2</numIncidentsRange>
+          <minThreatPoints>35</minThreatPoints>
+        </parms>
+      </li>
+      <!-- Ally/neutral interaction -->
+      <li Class="StorytellerCompProperties_FactionInteraction">
+        <incident>RaidFriendly</incident>
+        <baseIncidentsPerYear>10</baseIncidentsPerYear>
+        <minSpacingDays>0.4</minSpacingDays>
+        <fullAlliesOnly>true</fullAlliesOnly>
+        <minDanger>High</minDanger>
+      </li>
+      <!-- Caravan / temp map -->
+      <li Class="StorytellerCompProperties_CategoryIndividualMTBByBiome">
+        <category>Misc</category>
+        <allowedTargetTags>
+          <li>Caravan</li>
+          <li>Map_TempIncident</li>
+        </allowedTargetTags>
+      </li>
+      <li Class="StorytellerCompProperties_CategoryIndividualMTBByBiome">
+        <category>ThreatSmall</category>
+        <applyCaravanVisibility>true</applyCaravanVisibility>
+        <allowedTargetTags>
+          <li>Caravan</li>
+          <li>Map_TempIncident</li>
+        </allowedTargetTags>
+      </li>
+      <li Class="StorytellerCompProperties_CategoryIndividualMTBByBiome">
+        <category>ThreatBig</category>
+        <applyCaravanVisibility>true</applyCaravanVisibility>
+        <allowedTargetTags>
+          <li>Caravan</li>
+          <li>Map_TempIncident</li>
+        </allowedTargetTags>
+      </li>
+      <!-- Quests - non-Royalty -->
+      <li Class="StorytellerCompProperties_RandomQuest">
+        <category>GiveQuest</category>
+        <allowedTargetTags>
+          <li>World</li>
+        </allowedTargetTags>
+        <onDays>10</onDays>
+        <numIncidentsRange>1</numIncidentsRange>
+        <acceptFractionByDaysPassedCurve>
+          <points>
+            <li>(0, 1)</li>
+            <li>(100000, 1)</li>
+          </points>
+        </acceptFractionByDaysPassedCurve>
+        <minSpacingDays>0.2</minSpacingDays>
+        <disableIfAnyModActive>
+          <li>Ludeon.RimWorld.Royalty</li>
+        </disableIfAnyModActive>
+      </li>
+      <!-- Quests - Royalty -->
+      <li Class="StorytellerCompProperties_RandomQuest">
+        <category>GiveQuest</category>
+        <allowedTargetTags>
+          <li>World</li>
+        </allowedTargetTags>
+        <onDays>12</onDays>
+        <numIncidentsRange>1~3</numIncidentsRange>
+        <acceptFractionByDaysPassedCurve>
+          <points>
+            <li>(0, 1)</li>
+            <li>(100000, 1)</li>
+          </points>
+        </acceptFractionByDaysPassedCurve>
+        <minSpacingDays>0.2</minSpacingDays>
+        <enableIfAnyModActive>
+          <li>Ludeon.RimWorld.Royalty</li>
+        </enableIfAnyModActive>
+      </li>
+      <!-- World misc incidents -->
+      <li Class="StorytellerCompProperties_CategoryMTB">
+        <category>Misc</category>
+        <allowedTargetTags>
+          <li>World</li>
+        </allowedTargetTags>
+        <minDaysPassed>1</minDaysPassed>
+        <mtbDays>15</mtbDays>
+      </li>
+      <!-- Triggered -->
+      <li Class="StorytellerCompProperties_Triggered">
+        <incident>StrangerInBlackJoin</incident>
+        <delayTicks>180</delayTicks>
+      </li>
+    </comps>
+  </StorytellerDef>
+
+</Defs>

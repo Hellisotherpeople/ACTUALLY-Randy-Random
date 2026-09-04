@@ -1,0 +1,10 @@
+# build output
+Source/bin/
+Source/obj/
+Source/**/bin/
+Source/**/obj/
+
+# steam writes this on first workshop upload, keep it out of git
+PublishedFileId.txt
+
+.DS_Store
