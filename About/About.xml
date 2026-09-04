@@ -3,7 +3,7 @@
   <packageId>lain.randyactual</packageId>
   <name>ACTUALLY Randy Random</name>
   <author>Hellisotherpeople</author>
-  <url>https://github.com/Hellisotherpeople</url>
+  <url>https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random</url>
   <modVersion>1.0.0</modVersion>
   <supportedVersions>
     <li>1.6</li>
@@ -106,7 +106,8 @@ This mod needs Harmony.
 
 The portrait is a modified version of the Randy Random art from Ludeon Studios. The source code is in the mod folder. The code license is MIT.
 
-Author: Hellisotherpeople (https://github.com/Hellisotherpeople)</description>
+Author: Hellisotherpeople
+Source code and issues: https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

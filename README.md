@@ -134,7 +134,7 @@ the Randy Random art from Ludeon Studios.
 
 Hellisotherpeople
 
-https://github.com/Hellisotherpeople
+https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random
 
 ## License
 
