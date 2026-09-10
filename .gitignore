@@ -8,3 +8,9 @@ Source/**/obj/
 PublishedFileId.txt
 
 .DS_Store
+
+# Test outputs
+Tests/**/bin/
+Tests/**/obj/
+Tests/Runtime/Assemblies/
+Tests/results/

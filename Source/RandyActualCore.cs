@@ -60,84 +60,31 @@ namespace RandyActual
         public static float RollPoints()
         {
             RandyActualSettings s = RandyActualMod.Settings;
-            float min = Mathf.Clamp(s.minPoints, 1f, EngineMaxPoints);
-            float max = Mathf.Clamp(s.maxPoints, min + 1f, EngineMaxPoints);
-
-            float points;
-            switch (s.distribution)
-            {
-                case PointsDistribution.Uniform:
-                    points = Rand.Range(min, max);
-                    break;
-
-                case PointsDistribution.Tiered:
-                    points = RollTiered(min, max, s.tierCount);
-                    break;
-
-                default:
-                    points = RollLogUniform(min, max);
-                    break;
-            }
-
-            points = Mathf.Clamp(points, min, max);
-
-            if (s.logRolls)
-            {
-                Log.Message($"[ACTUALLY Randy Random] rolled {points:F0} pts ({s.distribution}, range {min:F0}-{max:F0})");
-            }
-
-            return points;
+            return Roll(s.minPoints, s.maxPoints, s.distribution, s.tierCount, "points", EngineMaxPoints);
         }
 
-        /// <summary>Equal probability mass per order of magnitude across [min, max].</summary>
-        private static float RollLogUniform(float min, float max)
+        public static float Roll(float min, float max, PointsDistribution distribution, int tiers,
+            string label, float ceiling = 1000000f)
         {
-            return min * Mathf.Pow(max / min, Rand.Value);
+            min = FiniteClamp(min, 0.001f, ceiling, 1f);
+            max = FiniteClamp(max, min, ceiling, min);
+            float value = (float)RandomMath.Sample(min, max, (int)distribution, tiers, Rand.Value, Rand.Value);
+            if (RandyActualMod.Settings.logRolls)
+                Log.Message($"[ACTUALLY Randy Random] {label}: {value:F2} ({distribution}, {min}-{max})");
+            return value;
         }
 
-        /// <summary>
-        /// Split [min, max] into N log-equal tiers, pick a tier uniformly, then roll
-        /// uniformly inside it. Guarantees each tier is exactly 1/N of all events.
-        /// </summary>
-        private static float RollTiered(float min, float max, int tiers)
+        public static float FiniteClamp(float value, float min, float max, float fallback)
         {
-            if (tiers < 2)
-            {
-                tiers = 2;
-            }
-            int tier = Rand.Range(0, tiers);
-            float ratio = max / min;
-            float lo = min * Mathf.Pow(ratio, (float)tier / tiers);
-            float hi = min * Mathf.Pow(ratio, (float)(tier + 1) / tiers);
-            return Rand.Range(lo, hi);
+            return float.IsNaN(value) || float.IsInfinity(value) ? fallback : Mathf.Clamp(value, min, max);
         }
 
-        /// <summary>Share of rolls landing in [lo, hi], for the settings-screen preview.</summary>
         public static float PredictedShare(float lo, float hi)
         {
             RandyActualSettings s = RandyActualMod.Settings;
-            float min = Mathf.Clamp(s.minPoints, 1f, EngineMaxPoints);
-            float max = Mathf.Clamp(s.maxPoints, min + 1f, EngineMaxPoints);
-
-            lo = Mathf.Clamp(lo, min, max);
-            hi = Mathf.Clamp(hi, min, max);
-            if (hi <= lo)
-            {
-                return 0f;
-            }
-
-            if (s.distribution == PointsDistribution.Uniform)
-            {
-                return (hi - lo) / (max - min);
-            }
-
-            // Log-uniform and tiered share the same coarse-grained log-space density.
-            float span = Mathf.Log(max / min);
-            if (span <= 0f)
-            {
-                return 0f;
-            }
-            return Mathf.Log(hi / lo) / span;
+            float min = FiniteClamp(s.minPoints, 0.001f, EngineMaxPoints, EngineMinPoints);
+            float max = FiniteClamp(s.maxPoints, min, EngineMaxPoints, EngineMaxPoints);
+            return (float)RandomMath.Share(min, max, (int)s.distribution, s.tierCount, lo, hi);
         }
     }
 }

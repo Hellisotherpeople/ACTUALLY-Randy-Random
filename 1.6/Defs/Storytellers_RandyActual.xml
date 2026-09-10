@@ -6,15 +6,13 @@
   <StorytellerDef ParentName="BaseStoryteller">
     <defName>RandyActual</defName>
     <label>ACTUALLY Randy Random</label>
-    <description>Randy Random makes threats larger when your colony gets more wealth. The game uses a wealth curve to do this. The fixed wealth difficulty option does not remove this behavior. That option replaces your wealth with a value that comes from the day count.
+    <description>Updated — now with more Randy!
 
-ACTUALLY Randy Random does not read your wealth. It does not read the day count. It does not read your colonist count.
+Threats, rewards, helpful animal groups, cargo pods, ship chunks and temporary incident durations all get independent random rolls. Event arrivals can cluster or leave long quiet stretches, without forced raid deadlines or fixed event cycles.
 
-For each event, this storyteller selects a threat size at random. The range is 35 to 10000 points. These are the smallest and largest values that the game permits. Each order of magnitude has the same probability.
+Every feature is configurable under Options → Mod settings → ACTUALLY Randy Random. Choose ranges, distributions, event frequencies and individual incident weights, or turn features off independently. By default, threat points range from 35 to 10000 with no wealth or adaptation scaling.
 
-A colony that is 2 days old can get a 9000 point raid. A large late colony can get one boomrat. The storyteller does not look at your colony, so both results are correct.
-
-Difficulty settings that control threat size have no effect. All other difficulty settings keep their normal effect. Read the mod description for the full list.</description>
+Difficulty and scenario bans, event prerequisites and scripted quest steps still apply.</description>
     <portraitLarge>UI/HeroArt/Storytellers/RandyActual</portraitLarge>
     <portraitTiny>UI/HeroArt/Storytellers/RandyActualTiny</portraitTiny>
     <listOrder>41</listOrder>

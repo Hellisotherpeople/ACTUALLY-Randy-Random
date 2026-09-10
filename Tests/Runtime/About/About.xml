@@ -1,0 +1,1 @@
+<ModMetaData><packageId>lain.randyactual.probe</packageId><name>ACTUALLY Randy Random test probe</name><author>Local tests</author><supportedVersions><li>1.6</li></supportedVersions><description>Isolated integration tests. Enable only with a savedatafolder containing RandyActual-test.</description><loadAfter><li>lain.randyactual</li></loadAfter></ModMetaData>

@@ -34,38 +34,49 @@ namespace RandyActual
             }
             catch (Exception e)
             {
-                Log.Error("[ACTUALLY Randy Random] failed to apply patches, mod is inert this session: " + e);
+                Log.Error("[ACTUALLY Randy Random] failed to apply patches: " + e);
             }
         }
 
         private static void ApplyPatches()
         {
             Harmony harmony = new Harmony(HarmonyId);
+            try
+            {
 
-            // ---- 1. The primary seam -------------------------------------------------
-            // Nearly all vanilla and modded content sizes threats through here, including
-            // DefaultParmsNow, DefaultSiteThreatPointsNow, quest generation and raid
-            // strategy selection. Replacing the return value discards, in one place:
-            // PointsPerWealthCurve, PointsPerColonistByWealthCurve, the mech/subhuman/animal
-            // wealth curves, adaptation (TotalThreatPointsFactor), difficulty.threatScale,
-            // and pointsFactorFromDaysPassed.
-            MethodInfo threatPoints = AccessTools.Method(
-                typeof(StorytellerUtility), nameof(StorytellerUtility.DefaultThreatPointsNow));
-            Require(threatPoints, "StorytellerUtility.DefaultThreatPointsNow");
-            harmony.Patch(threatPoints, postfix: Post(nameof(Postfix_DefaultThreatPointsNow)));
+                // ---- 1. The primary seam -------------------------------------------------
+                // Nearly all vanilla and modded content sizes threats through here, including
+                // DefaultParmsNow, DefaultSiteThreatPointsNow, quest generation and raid
+                // strategy selection. Replacing the return value discards, in one place:
+                // PointsPerWealthCurve, PointsPerColonistByWealthCurve, the mech/subhuman/animal
+                // wealth curves, adaptation (TotalThreatPointsFactor), difficulty.threatScale,
+                // and pointsFactorFromDaysPassed.
+                MethodInfo threatPoints = AccessTools.Method(
+                    typeof(StorytellerUtility), nameof(StorytellerUtility.DefaultThreatPointsNow));
+                Require(threatPoints, "StorytellerUtility.DefaultThreatPointsNow");
+                harmony.Patch(threatPoints, postfix: Post(nameof(Postfix_DefaultThreatPointsNow)));
 
-            // ---- 2. Flatten incident weighting --------------------------------------
-            // IncidentChanceFinal is a non-virtual protected method on the base
-            // StorytellerComp, so every comp -- vanilla or modded -- calls this exact
-            // implementation. One patch covers all of them.
-            MethodInfo chanceFinal = AccessTools.Method(
-                typeof(StorytellerComp), "IncidentChanceFinal",
-                new[] { typeof(IncidentDef), typeof(IIncidentTarget) });
-            Require(chanceFinal, "StorytellerComp.IncidentChanceFinal");
-            harmony.Patch(chanceFinal, postfix: Post(nameof(Postfix_IncidentChanceFinal)));
+                // ---- 2. Flatten incident weighting --------------------------------------
+                // IncidentChanceFinal is a non-virtual protected method on the base
+                // StorytellerComp, so every comp -- vanilla or modded -- calls this exact
+                // implementation. One patch covers all of them.
+                MethodInfo chanceFinal = AccessTools.Method(
+                    typeof(StorytellerComp), "IncidentChanceFinal",
+                    new[] { typeof(IncidentDef), typeof(IIncidentTarget) });
+                Require(chanceFinal, "StorytellerComp.IncidentChanceFinal");
+                harmony.Patch(chanceFinal, postfix: Post(nameof(Postfix_IncidentChanceFinal)));
 
-            // ---- 3. Cover modded GenerateParms overrides ----------------------------
-            PatchGenerateParmsOverrides(harmony);
+                // ---- 3. Cover modded GenerateParms overrides ----------------------------
+                PatchGenerateParmsOverrides(harmony);
+                RandyActualSelection.Apply(harmony);
+                RandyActualRewards.Apply(harmony);
+                Log.Message("[ACTUALLY Randy Random] 1.1: reward, quantity, selection and timing patches ready.");
+            }
+            catch
+            {
+                harmony.UnpatchAll(HarmonyId);
+                throw;
+            }
         }
 
         private static void Require(MethodBase m, string name)
@@ -97,6 +108,10 @@ namespace RandyActual
 
             foreach (Type type in GenTypes.AllSubclasses(typeof(StorytellerComp)))
             {
+                // Vanilla overrides already use DefaultThreatPointsNow. In particular,
+                // RandomQuest selects a quest using those points; rerolling afterwards
+                // makes its eligibility inconsistent with the generated quest.
+                if (type.Assembly == typeof(StorytellerComp).Assembly || type.Assembly == typeof(RandyActualPatches).Assembly) continue;
                 MethodInfo m;
                 try
                 {
@@ -135,7 +150,7 @@ namespace RandyActual
 
         public static void Postfix_DefaultThreatPointsNow(ref float __result)
         {
-            if (!RandyActualCore.Active)
+            if (!RandyActualCore.Active || !RandyActualMod.Settings.randomThreatPoints)
             {
                 return;
             }
@@ -143,20 +158,13 @@ namespace RandyActual
         }
 
         /// <summary>
-        /// A zero result is preserved: baseChance 0 or ChanceFactorNow 0 means the incident
-        /// is deliberately disabled or contextually invalid, not merely unlikely.
+        /// Recompute activation and preference weights separately so population bias
+        /// can be removed without enabling an explicitly disabled incident.
         /// </summary>
-        public static void Postfix_IncidentChanceFinal(ref float __result)
+        public static void Postfix_IncidentChanceFinal(StorytellerComp __instance, IncidentDef __0,
+            IIncidentTarget __1, ref float __result)
         {
-            RandyActualSettings s = RandyActualMod.Settings;
-            if (s == null || !s.flattenIncidentWeights || !RandyActualCore.Active)
-            {
-                return;
-            }
-            if (__result > 0f)
-            {
-                __result = 1f;
-            }
+            if (RandyActualCore.Active) __result = RandyActualSelection.Weight(__instance, __0, __1);
         }
 
         /// <summary>
@@ -166,7 +174,7 @@ namespace RandyActual
         /// </summary>
         public static void Postfix_GenerateParms(IncidentCategoryDef __0, ref IncidentParms __result)
         {
-            if (__result == null || !RandyActualCore.Active)
+            if (__result == null || !RandyActualCore.Active || !RandyActualMod.Settings.randomThreatPoints)
             {
                 return;
             }

@@ -4,110 +4,45 @@
   <name>ACTUALLY Randy Random</name>
   <author>Hellisotherpeople</author>
   <url>https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random</url>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.1.0</modVersion>
   <supportedVersions>
     <li>1.6</li>
   </supportedVersions>
-  <description>Randy Random is not a random storyteller. He makes threats larger when your colony gets more wealth.
+  <description>UPDATED — NOW WITH MORE RANDY!
 
-You can see this in the game code. The function StorytellerUtility.DefaultThreatPointsNow sends your colony wealth through a curve with the name PointsPerWealthCurve. The function then adds a value for each colonist. A second curve with the name PointsPerColonistByWealthCurve scales that colonist value by wealth also. When you build a better base, you get larger raids.
+ACTUALLY Randy Random now randomizes rewards, beneficial event quantities and event timing as well as threat size. Each feature has its own switch and settings.
 
-THE FIXED WEALTH OPTION
+SIZES AND REWARDS
+- Threat points: default 35–10000, independent of colony wealth, population, time and adaptation.
+- Quest reward value: default 250–30000 silver, independent of threat size.
+- Raid loot: independent 35–10000 point budget.
+- Cargo pods: default 35–10000 silver instead of the vanilla 150–600 budget.
+- Farm animals and thrumbo groups: default 1–30 animals.
+- Ship chunks: default 1–20.
+- Temporary conditions caused by incidents, good or bad: default 0.1–15 days.
 
-The fixed wealth difficulty option does not remove wealth scaling. The option replaces your real wealth with a value that comes from the day count:
+Each range supports log-uniform, uniform, or tiered sampling. Minimum and maximum can be equal for a fixed result. Item and pawn generation still depends on what can exist in the game.
 
-    FixedWealthModeMapWealthFromTimeCurve
-        day 0     to      10000 wealth
-        day 180   to     180000 wealth
-        day 720   to    1000000 wealth
-        day 1800  to    2500000 wealth
+TIMING
+Independent random arrivals replace fixed cycles, quotas, minimum spacing and forced raid deadlines for supported storyteller components. Events can cluster or leave long quiet stretches. At 1x the components retain their nominal average rates, although eligibility affects the observed rate.
 
-The game then sends that value through the same curves. The option changes the input value only. The scaling stays.
+Configure the global frequency and separate rates for colony events, quests, diseases, caravans, world events, friendly aid and raid beacons. Set a rate to zero to stop that stream. Initial day delays and repeat cooldowns have separate switches. The game checks every 1000 ticks and can select multiple events at a check.
 
-WHAT THIS MOD DOES
+EVENT SELECTION
+Toggle equal weights for incidents, main categories and random quests. Toggle population bias. Adjust positive, negative and neutral weights, or set weights for any individual loaded incident, including modded incidents. Zero weight disables random selection of that incident.
 
-ACTUALLY Randy Random selects a threat size at random for each event. The range is 35 to 10000 points. These are the smallest and largest values that the game permits.
+DIFFICULTY AND COMPATIBILITY
+A separate option removes the hidden reduction of rewards caused by threat difficulty. The explicit reward and raid loot difficulty multipliers still work. Difficulty bans, scenario bans, DLC requirements, target restrictions and event prerequisites remain in effect.
 
-The mod uses a log-uniform distribution. Each order of magnitude has the same probability. Therefore very small events and very large events occur at almost the same rate.
+Scripted quest steps, promised outcomes, permanent conditions, triggered rescues and third-party event engines keep their own timing. Modded incidents using the supported storyteller components participate in random selection. Custom component implementations keep their own scheduling.
 
-    threat size    points           share of rolls
-    very low        35 to   100        18.7 %
-    low            100 to   300        19.4 %
-    medium         300 to  1000        21.2 %
-    high          1000 to  3000        19.4 %
-    very high     3000 to 10000        21.3 %
+Configure the mod under Options → Mod settings → ACTUALLY Randy Random. Changes affect future events without restarting. Existing threat settings are preserved on upgrade. Select a different storyteller before removing the mod.
 
-    median 590 points        mean 1763 points
-
-A colony that is 2 days old can get a 9000 point raid. A large late colony can get one boomrat. The storyteller does not look at your colony, so both results are correct.
-
-VALUES THAT THE MOD REMOVES
-
-The mod replaces the result of DefaultThreatPointsNow. Therefore the mod removes all of these inputs at the same time:
-
-    - colony wealth (PointsPerWealthCurve)
-    - colonist value that scales with wealth (PointsPerColonistByWealthCurve)
-    - mech, subhuman and animal value that scales with wealth
-    - storyteller adaptation (TotalThreatPointsFactor)
-    - the difficulty threat scale
-    - the day count factor (pointsFactorFromDaysPassed)
-    - the minimum threat points ceiling
-
-INCIDENT SELECTION
-
-The mod also makes incident selection flat. Each permitted incident in a category gets the same probability. The base chance value of the incident has no effect. Each category gets the same probability also.
-
-The mod does not enable incidents that the game disables. An incident with a base chance of zero stays disabled. An incident that is not valid at the current time stays disabled.
-
-DIFFICULTY SETTINGS AND CUSTOM DIFFICULTY
-
-Some players think that this mod makes all difficulty settings useless. This is not correct. Only the settings that control threat size have no effect.
-
-These settings have no effect:
-
-    - Threat scale, for the size of a threat
-    - Adaptation effect factor
-    - Fixed wealth mode and fixed wealth time factor
-    - Minimum threat points ceiling
-
-These settings keep their full effect:
-
-    - Allow big threats. When you disable it, no large threat can start.
-    - Each per-incident difficulty condition
-    - The anomaly threat fractions
-    - The number of threats from the threat generator
-    - Quest reward value and raid loot value
-    - All economy, health, mood and construction settings
-
-IMPORTANT. The threat scale still divides your rewards. The game calculates quest rewards and raid loot with 1 divided by the threat scale. The threat scale no longer makes threats larger. Therefore a high threat scale gives you smaller rewards and no other change. Keep the threat scale at 100 percent.
-
-The random point value also controls which incidents can start. The game rejects an incident when the point value is below the minimum threat points of that incident. The game also rejects an incident when the point value is above the maximum threat points of that incident. Therefore a low roll gives small events only, and a high roll gives large events only.
-
-SUPPORT FOR OTHER MODS
-
-The mod patches base class methods. Therefore the mod also controls modded content:
-
-    - IncidentChanceFinal is not virtual on the base class StorytellerComp. All comps call this one method. One patch makes all of them flat.
-    - GenerateParms is virtual. The mod finds each modded override with reflection at start, then patches each one. This includes comps that build IncidentParms without a call to DefaultParmsNow.
-    - The incident list comes from the full DefDatabase. Modded incidents are in the flat list.
-
-MOD SETTINGS
-
-You can change these values:
-
-    - the distribution shape (log-uniform, uniform or tiered)
-    - the minimum and maximum point values
-    - the flat incident selection, on or off
-    - use of the random rolls for all storytellers
-
-You can add this mod to a game that is in progress. You can also remove it. Before you remove it, select a different storyteller.
-
-This mod needs Harmony.
-
-The portrait is a modified version of the Randy Random art from Ludeon Studios. The source code is in the mod folder. The code license is MIT.
+Requires Harmony and RimWorld 1.6.
 
 Author: Hellisotherpeople
-Source code and issues: https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random</description>
+Code: https://github.com/Hellisotherpeople/ACTUALLY-Randy-Random
+Code license: MIT. Portrait derived from Ludeon Studios artwork.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

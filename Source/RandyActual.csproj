@@ -11,7 +11,8 @@
     <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
     <DebugType>none</DebugType>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <ReferenceDir Condition="'$(ReferenceDir)' == ''">$(MSBuildThisFileDirectory)../../refs</ReferenceDir>
     <Deterministic>true</Deterministic>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
   </PropertyGroup>
@@ -22,27 +23,27 @@
 
   <ItemGroup>
     <Reference Include="Assembly-CSharp">
-      <HintPath>../refs/Assembly-CSharp.dll</HintPath>
+      <HintPath>$(ReferenceDir)/Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="0Harmony">
-      <HintPath>../refs/0Harmony.dll</HintPath>
+      <HintPath>$(ReferenceDir)/0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>../refs/UnityEngine.dll</HintPath>
+      <HintPath>$(ReferenceDir)/UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>../refs/UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(ReferenceDir)/UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>../refs/UnityEngine.IMGUIModule.dll</HintPath>
+      <HintPath>$(ReferenceDir)/UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.TextRenderingModule">
-      <HintPath>../refs/UnityEngine.TextRenderingModule.dll</HintPath>
+      <HintPath>$(ReferenceDir)/UnityEngine.TextRenderingModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
